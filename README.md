@@ -178,6 +178,26 @@ not try to be. The step shells out to a transform driver in `tools/`; on Windows
 it uses .NET's `XslCompiledTransform`, which is XSLT 1.0, and the stylesheet is
 written to that limit.
 
+## The window
+
+Everything the command line can set is also in a window, which is drawn as a
+printed page in the Fell types. Change a control and the book is printed again.
+
+```
+racket app/main.rkt
+```
+
+There are five views: the book, with the history of each word; the sheet, or
+the forme that printed it; the case; the copies compared; and the account. The
+page is drawn from the `.tei.xml` and from nothing else, so what the record
+lacks the window lacks too.
+
+`racket app/build.rkt [FOLDER]` makes a Windows program that needs no Racket.
+`raco test app/check.rkt` checks the window without opening it.
+
+The Fell Types are digitally reproduced by Igino Marini, www.iginomarini.com.
+Their terms are in `app/type/README.txt`.
+
 ## Command line
 
 Flags come **before** the input file, as Racket's `command-line` requires.

@@ -27,7 +27,8 @@
 ;;; the mechanism and too thin to be relied on. Point the builder at a slice of
 ;;; EEBO-TCP for a real one.
 
-(require racket/list racket/string racket/set racket/runtime-path)
+(require racket/list racket/string racket/set racket/runtime-path
+         (only-in racket/file file->bytes))
 
 (provide (struct-out lexicon)
          load-lexicon current-lexicon
@@ -71,11 +72,18 @@
       (substring s2 0 (sub1 (string-length s2)))
       s2))
 
+;; Taken into memory whole before it is read. Reading the ten megabytes of the
+;; period lexicon straight from the file took 12.5 seconds, which was nearly
+;; all the time any run took to start; from memory it takes 2.8, and gives the
+;; same datum.
+(define (read-data path)
+  (read (open-input-bytes (file->bytes path))))
+
 (define (load-lexicon [path default-lexicon-file])
   (cond
     [(not (file-exists? path)) EMPTY]
     [else
-     (define data (with-input-from-file path read))
+     (define data (read-data path))
      (define (section name)
        (cond [(assq name data) => cdr] [else '()]))
      (define attested
@@ -139,7 +147,7 @@
   (cond
     [(not (file-exists? path)) (set)]
     [else
-     (define data (with-input-from-file path read))
+     (define data (read-data path))
      (define words
        (cond [(and (list? data) (assq 'words data)) => (lambda (p) (cdr p))]
              [(list? data) data]
